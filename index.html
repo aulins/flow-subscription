@@ -1,0 +1,1240 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Subscription + Add-On System — Research Documentation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e17;
+    --surface: #111827;
+    --surface2: #1a2234;
+    --border: #1e2d45;
+    --accent: #38bdf8;
+    --accent2: #818cf8;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+    --dim: #475569;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', system-ui, sans-serif;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    background: linear-gradient(135deg, var(--surface) 0%, var(--surface2) 100%);
+    border-bottom: 1px solid var(--border);
+    padding: 28px 24px 20px;
+  }
+  .header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+  .header p { color: var(--muted); margin-top: 6px; font-size: 14px; }
+
+  /* ── TABS ── */
+  .tab-nav {
+    display: flex;
+    gap: 4px;
+    padding: 12px 16px;
+    overflow-x: auto;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    -webkit-overflow-scrolling: touch;
+  }
+  .tab-btn {
+    padding: 8px 16px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 500;
+    background: transparent;
+    color: var(--muted);
+    white-space: nowrap;
+    transition: all 0.2s;
+    font-family: inherit;
+  }
+  .tab-btn:hover { color: var(--text); background: rgba(255,255,255,0.05); }
+  .tab-btn.active {
+    font-weight: 700;
+    background: rgba(56,189,248,0.12);
+    color: var(--accent);
+  }
+
+  /* ── CONTENT ── */
+  .content { padding: 20px 16px; max-width: 920px; margin: 0 auto; }
+  .tab-panel { display: none; }
+  .tab-panel.active { display: block; }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px;
+    margin-bottom: 20px;
+  }
+  .card h3 { margin: 0 0 16px; font-size: 18px; font-weight: 700; }
+  .card p { color: var(--text); line-height: 1.8; }
+
+  /* ── BADGE ── */
+  .badge {
+    display: inline-block;
+    padding: 2px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+    margin: 2px 4px 2px 0;
+  }
+  .badge-accent  { background: rgba(56,189,248,0.1); color: var(--accent);  border: 1px solid rgba(56,189,248,0.2); }
+  .badge-accent2 { background: rgba(129,140,248,0.1); color: var(--accent2); border: 1px solid rgba(129,140,248,0.2); }
+  .badge-green   { background: rgba(52,211,153,0.1);  color: var(--green);  border: 1px solid rgba(52,211,153,0.2); }
+  .badge-amber   { background: rgba(251,191,36,0.1);  color: var(--amber);  border: 1px solid rgba(251,191,36,0.2); }
+  .badge-red     { background: rgba(248,113,113,0.1); color: var(--red);    border: 1px solid rgba(248,113,113,0.2); }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; margin-bottom: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    text-align: left; padding: 10px 12px;
+    background: var(--surface2); color: var(--accent);
+    border-bottom: 2px solid var(--border);
+    font-weight: 700; white-space: nowrap;
+  }
+  td {
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text); vertical-align: top;
+  }
+  tr:hover td { background: rgba(255,255,255,0.02); }
+
+  /* ── CODE ── */
+  .code {
+    background: #060a12;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    overflow-x: auto;
+    font-size: 13px;
+    line-height: 1.6;
+    color: var(--green);
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    white-space: pre;
+    margin-bottom: 12px;
+  }
+
+  /* ── TIMELINE ── */
+  .timeline-item {
+    border-left: 3px solid var(--accent);
+    padding-left: 20px;
+    margin-bottom: 20px;
+  }
+  .timeline-item h4 { margin: 0 0 8px; }
+
+  /* ── SVG ── */
+  .svg-wrap { margin: 0 -8px; }
+  svg text { user-select: none; }
+
+  /* ── ACCENT BORDERS ── */
+  .bt-accent  { border-top: 3px solid var(--accent); }
+  .bt-accent2 { border-top: 3px solid var(--accent2); }
+  .bt-green   { border-top: 3px solid var(--green); }
+  .bt-amber   { border-top: 3px solid var(--amber); }
+  .bt-red     { border-top: 3px solid var(--red); }
+  .bt-dim     { border-top: 3px solid var(--dim); }
+
+  .text-accent  { color: var(--accent); }
+  .text-accent2 { color: var(--accent2); }
+  .text-green   { color: var(--green); }
+  .text-amber   { color: var(--amber); }
+  .text-red     { color: var(--red); }
+  .text-muted   { color: var(--muted); }
+
+  strong.green  { color: var(--green); }
+  strong.amber  { color: var(--amber); }
+  strong.accent { color: var(--accent); }
+  strong.accent2{ color: var(--accent2); }
+  strong.red    { color: var(--red); }
+
+  .badge-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 16px; }
+
+  @media (max-width: 640px) {
+    .header h1 { font-size: 20px; }
+    .card { padding: 16px; }
+    .code { font-size: 11px; padding: 12px; }
+    th, td { padding: 8px; font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- ═══════════ HEADER ═══════════ -->
+<div class="header">
+  <h1>Subscription + Add-On System</h1>
+  <p>Riset lengkap: Flow, Database Design, API Contract, Billing Scenarios &amp; Edge Cases</p>
+</div>
+
+<!-- ═══════════ TAB NAV ═══════════ -->
+<div class="tab-nav" id="tabNav">
+  <button class="tab-btn active" data-tab="0">Overview</button>
+  <button class="tab-btn" data-tab="1">Flow Diagram</button>
+  <button class="tab-btn" data-tab="2">Database Design</button>
+  <button class="tab-btn" data-tab="3">Add-On Flow</button>
+  <button class="tab-btn" data-tab="4">Billing Scenarios</button>
+  <button class="tab-btn" data-tab="5">API Contracts</button>
+  <button class="tab-btn" data-tab="6">Edge Cases</button>
+</div>
+
+<!-- ═══════════ CONTENT ═══════════ -->
+<div class="content">
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- TAB 0: OVERVIEW -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="tab-panel active" id="tab-0">
+
+  <div class="card bt-accent">
+    <h3 class="text-accent">📋 Apa Itu Subscription + Add-On System?</h3>
+    <p>Subscription system adalah model bisnis dimana user membayar secara berkala (bulanan/tahunan) untuk mengakses layanan. <strong>Add-On</strong> adalah fitur/resource tambahan yang bisa dibeli di atas subscription dasar.</p>
+    <div class="badge-row">
+      <span class="badge badge-green">SaaS</span>
+      <span class="badge badge-accent">Recurring Billing</span>
+      <span class="badge badge-amber">Metered Usage</span>
+      <span class="badge badge-accent2">Tiered Plans</span>
+    </div>
+  </div>
+
+  <div class="card bt-accent2">
+    <h3 class="text-accent2">🏗️ Komponen Utama</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Komponen</th><th>Deskripsi</th><th>Contoh</th></tr></thead>
+        <tbody>
+          <tr><td><strong class="green">Plans</strong></td><td>Tier subscription utama dengan fitur bawaan</td><td>Free, Pro ($29/mo), Enterprise ($99/mo)</td></tr>
+          <tr><td><strong class="amber">Add-Ons (Recurring)</strong></td><td>Fitur tambahan yang di-bill setiap cycle</td><td>Extra seats ($5/seat/mo), Priority Support ($20/mo)</td></tr>
+          <tr><td><strong class="accent">Add-Ons (One-Time)</strong></td><td>Pembelian sekali bayar</td><td>Setup assistance ($200), Data migration ($150)</td></tr>
+          <tr><td><strong class="accent2">Add-Ons (Usage-Based)</strong></td><td>Dihitung berdasarkan pemakaian</td><td>API calls ($0.01/call), Storage ($0.05/GB)</td></tr>
+          <tr><td><strong class="red">Invoices</strong></td><td>Record pembayaran setiap billing cycle</td><td>Invoice #001: Pro Plan + 3 seats + API usage</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card bt-green">
+    <h3 class="text-green">🔑 Key Design Decisions</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Decision</th><th>Recommendation</th><th>Alasan</th></tr></thead>
+        <tbody>
+          <tr><td>Payment Gateway</td><td><span class="badge badge-accent">Stripe</span></td><td>Best-in-class subscription API, webhook support, proration built-in</td></tr>
+          <tr><td>Billing Model</td><td><span class="badge badge-green">Hybrid</span></td><td>Base plan (fixed) + add-ons (fixed/usage) memberikan flexibility</td></tr>
+          <tr><td>Plan Change</td><td><span class="badge badge-amber">Proration</span></td><td>User upgrade/downgrade di tengah cycle → hitung proporsional</td></tr>
+          <tr><td>Trial Period</td><td><span class="badge badge-accent2">14 hari</span></td><td>Standard SaaS trial, cukup untuk evaluasi value proposition</td></tr>
+          <tr><td>Grace Period</td><td><span class="badge badge-red">7 hari</span></td><td>Waktu retry payment sebelum suspend akun</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- TAB 1: FLOW DIAGRAM -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="tab-panel" id="tab-1">
+
+  <div class="card bt-accent">
+    <h3 class="text-accent">🔄 Subscription Lifecycle Flow</h3>
+    <p class="text-muted" style="margin-bottom:16px;font-size:14px">
+      Diagram di bawah menunjukkan alur lengkap dari user pertama kali memilih plan hingga billing cycle berulang, termasuk percabangan untuk add-on.
+    </p>
+    <div class="svg-wrap">
+<svg viewBox="0 0 800 920" style="width:100%;background:var(--bg)">
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+  </defs>
+  <text x="400" y="30" fill="#38bdf8" font-size="16" font-weight="700" font-family="sans-serif" text-anchor="middle">Subscription + Add-On Lifecycle Flow</text>
+  <!-- Row 1 -->
+  <rect x="300" y="55" width="200" height="40" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="400" y="75" fill="#e2e8f0" font-size="11" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle" font-weight="700">User Visits Pricing Page</text>
+  <line x1="400" y1="95" x2="400" y2="120" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Row 2 -->
+  <rect x="280" y="120" width="240" height="40" rx="8" fill="#1a2234" stroke="#38bdf8" stroke-width="1.5"/>
+  <text x="400" y="140" fill="#e2e8f0" font-size="11" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Select Plan (Free / Pro / Enterprise)</text>
+  <line x1="400" y1="160" x2="400" y2="190" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Row 3: Diamond -->
+  <polygon points="400,190 500,220 400,250 300,220" fill="#1a2234" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="400" y="222" fill="#e2e8f0" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Free Plan?</text>
+  <!-- Yes: left -->
+  <line x1="300" y1="220" x2="170" y2="220" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="235" y="212" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle">Yes</text>
+  <rect x="70" y="200" width="100" height="40" rx="8" fill="#1a2234" stroke="#34d399" stroke-width="1.5"/>
+  <text x="120" y="220" fill="#e2e8f0" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Create Account</text>
+  <line x1="120" y1="240" x2="120" y2="300" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="50" y="300" width="140" height="40" rx="8" fill="#1a2234" stroke="#34d399" stroke-width="1.5"/>
+  <text x="120" y="320" fill="#e2e8f0" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Limited Features Active</text>
+  <!-- No: down -->
+  <line x1="400" y1="250" x2="400" y2="280" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="420" y="268" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle">No</text>
+  <!-- Row 4: Checkout -->
+  <rect x="290" y="280" width="220" height="40" rx="8" fill="#1a2234" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="400" y="300" fill="#e2e8f0" font-size="11" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Enter Payment (Stripe Checkout)</text>
+  <line x1="400" y1="320" x2="400" y2="350" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Row 5: Payment Diamond -->
+  <polygon points="400,350 490,380 400,410 310,380" fill="#1a2234" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="400" y="382" fill="#e2e8f0" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Payment OK?</text>
+  <!-- Fail left -->
+  <line x1="310" y1="380" x2="200" y2="380" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="255" y="372" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle">Failed</text>
+  <rect x="100" y="360" width="100" height="40" rx="8" fill="#1a2234" stroke="#f87171" stroke-width="1.5"/>
+  <text x="150" y="380" fill="#f87171" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Retry / Dunning</text>
+  <!-- Success down -->
+  <line x1="400" y1="410" x2="400" y2="445" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="420" y="430" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle">Success</text>
+  <!-- Row 6: Provision -->
+  <rect x="280" y="445" width="240" height="40" rx="8" fill="#1a2234" stroke="#34d399" stroke-width="1.5"/>
+  <text x="400" y="465" fill="#e2e8f0" font-size="11" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Provision Subscription (Active)</text>
+  <line x1="400" y1="485" x2="400" y2="520" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Row 7: Active State -->
+  <rect x="260" y="520" width="280" height="50" rx="8" fill="rgba(52,211,153,0.08)" stroke="#34d399" stroke-width="2"/>
+  <text x="400" y="540" fill="#34d399" font-size="11" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle" font-weight="700">SUBSCRIPTION ACTIVE</text>
+  <text x="400" y="556" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">User can now manage plan &amp; purchase add-ons</text>
+  <!-- 3 branches -->
+  <line x1="300" y1="570" x2="150" y2="610" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="400" y1="570" x2="400" y2="610" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <line x1="500" y1="570" x2="650" y2="610" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <!-- Left: Upgrade -->
+  <rect x="60" y="610" width="180" height="45" rx="8" fill="#1a2234" stroke="#818cf8" stroke-width="1.5"/>
+  <text x="150" y="627" fill="#e2e8f0" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Upgrade / Downgrade</text>
+  <text x="150" y="642" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Prorate billing cycle</text>
+  <!-- Center: Add-On -->
+  <rect x="290" y="610" width="220" height="45" rx="8" fill="#1a2234" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="400" y="627" fill="#fbbf24" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Purchase Add-On</text>
+  <text x="400" y="642" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Extra seats, storage, features</text>
+  <!-- Right: Cancel -->
+  <rect x="570" y="610" width="160" height="45" rx="8" fill="#1a2234" stroke="#f87171" stroke-width="1.5"/>
+  <text x="650" y="627" fill="#f87171" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Cancel Subscription</text>
+  <text x="650" y="642" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Grace period → expire</text>
+  <!-- Add-On sub-flow -->
+  <line x1="400" y1="655" x2="400" y2="690" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <polygon points="400,690 480,715 400,740 320,715" fill="#1a2234" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="400" y="717" fill="#e2e8f0" font-size="9" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Add-On Type?</text>
+  <!-- One-time left -->
+  <line x1="320" y1="715" x2="190" y2="715" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="255" y="707" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle">One-time</text>
+  <rect x="90" y="695" width="100" height="40" rx="8" fill="#1a2234" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="140" y="710" fill="#e2e8f0" font-size="9" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Charge Once</text>
+  <text x="140" y="724" fill="#94a3b8" font-size="8" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">e.g. Setup fee</text>
+  <!-- Recurring right -->
+  <line x1="480" y1="715" x2="580" y2="715" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="530" y="707" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle">Recurring</text>
+  <rect x="580" y="695" width="130" height="40" rx="8" fill="#1a2234" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="645" y="710" fill="#e2e8f0" font-size="9" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Add to Invoice</text>
+  <text x="645" y="724" fill="#94a3b8" font-size="8" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">e.g. Extra seats /mo</text>
+  <!-- Usage-based down -->
+  <line x1="400" y1="740" x2="400" y2="770" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <text x="420" y="758" fill="#94a3b8" font-size="9" font-family="sans-serif" text-anchor="middle">Usage-based</text>
+  <rect x="310" y="770" width="180" height="40" rx="8" fill="#1a2234" stroke="#fbbf24" stroke-width="1.5"/>
+  <text x="400" y="785" fill="#e2e8f0" font-size="9" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Meter Usage → Bill at EOC</text>
+  <text x="400" y="799" fill="#94a3b8" font-size="8" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">e.g. API calls, bandwidth</text>
+  <!-- Renewal -->
+  <line x1="400" y1="810" x2="400" y2="845" stroke="#475569" stroke-width="1.5" marker-end="url(#arrow)"/>
+  <rect x="280" y="845" width="240" height="45" rx="8" fill="rgba(56,189,248,0.06)" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="6 3"/>
+  <text x="400" y="863" fill="#e2e8f0" font-size="10" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Billing Cycle Renewal</text>
+  <text x="400" y="878" fill="#94a3b8" font-size="8" font-family="sans-serif" text-anchor="middle" dominant-baseline="middle">Base Plan + Recurring Add-Ons + Usage</text>
+  <!-- Loop back -->
+  <path d="M 520 867 Q 600 867 600 545 Q 600 520 540 540" fill="none" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 3" marker-end="url(#arrow)"/>
+  <text x="620" y="700" fill="#94a3b8" font-size="9" font-family="sans-serif" transform="rotate(-90, 620, 700)">Next Cycle</text>
+</svg>
+    </div>
+  </div>
+
+  <div class="card bt-accent2">
+    <h3 class="text-accent2">📝 State Machine — Subscription Status</h3>
+    <div class="code">┌──────────┐   payment_success   ┌────────┐   cancel    ┌──────────┐
+│ TRIALING │ ──────────────────► │ ACTIVE │ ──────────► │ CANCELED │
+└──────────┘                     └────────┘             └──────────┘
+     │                               │                       │
+     │ trial_expired                 │ payment_failed        │ grace_expired
+     │ (no payment)                  ▼                       ▼
+     ▼                          ┌──────────┐           ┌─────────┐
+┌──────────┐   payment_retry    │ PAST_DUE │           │ EXPIRED │
+│ EXPIRED  │ ◄──────────────── │          │           │         │
+└──────────┘   (all retries     └──────────┘           └─────────┘
+                failed)              │
+                                     │ payment_success
+                                     ▼
+                                ┌────────┐
+                                │ ACTIVE │
+                                └────────┘
+
+Optional:
+┌────────┐   resume     ┌────────┐
+│ PAUSED │ ───────────► │ ACTIVE │
+└────────┘              └────────┘</div>
+  </div>
+
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- TAB 2: DATABASE DESIGN -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="tab-panel" id="tab-2">
+
+  <div class="card bt-accent">
+    <h3 class="text-accent">🗄️ Entity Relationship Diagram</h3>
+    <div class="svg-wrap">
+<svg viewBox="0 0 850 700" style="width:100%;background:var(--bg)">
+  <text x="425" y="25" fill="#38bdf8" font-size="14" font-weight="700" font-family="sans-serif" text-anchor="middle">Entity Relationship Diagram — Subscription + Add-On System</text>
+  <!-- users -->
+  <rect x="20" y="50" width="180" height="120" rx="6" fill="#1a2234" stroke="#1e2d45" stroke-width="1"/>
+  <rect x="20" y="50" width="180" height="28" rx="6" fill="rgba(52,211,153,0.18)"/>
+  <text x="110" y="68" fill="#e2e8f0" font-size="12" font-weight="700" font-family="sans-serif" text-anchor="middle">users</text>
+  <text x="30" y="96" fill="#fbbf24" font-size="10" font-family="monospace">🔑 id UUID PK</text>
+  <text x="30" y="112" fill="#94a3b8" font-size="10" font-family="monospace">email VARCHAR</text>
+  <text x="30" y="128" fill="#94a3b8" font-size="10" font-family="monospace">name VARCHAR</text>
+  <text x="30" y="144" fill="#94a3b8" font-size="10" font-family="monospace">stripe_customer_id VARCHAR</text>
+  <text x="30" y="160" fill="#94a3b8" font-size="10" font-family="monospace">created_at TIMESTAMP</text>
+  <!-- plans -->
+  <rect x="335" y="50" width="180" height="155" rx="6" fill="#1a2234" stroke="#1e2d45" stroke-width="1"/>
+  <rect x="335" y="50" width="180" height="28" rx="6" fill="rgba(56,189,248,0.18)"/>
+  <text x="425" y="68" fill="#e2e8f0" font-size="12" font-weight="700" font-family="sans-serif" text-anchor="middle">plans</text>
+  <text x="345" y="96" fill="#fbbf24" font-size="10" font-family="monospace">🔑 id UUID PK</text>
+  <text x="345" y="112" fill="#94a3b8" font-size="10" font-family="monospace">name VARCHAR</text>
+  <text x="345" y="128" fill="#94a3b8" font-size="10" font-family="monospace">slug VARCHAR UNIQUE</text>
+  <text x="345" y="144" fill="#94a3b8" font-size="10" font-family="monospace">price_monthly DECIMAL</text>
+  <text x="345" y="160" fill="#94a3b8" font-size="10" font-family="monospace">price_yearly DECIMAL</text>
+  <text x="345" y="176" fill="#94a3b8" font-size="10" font-family="monospace">features JSONB</text>
+  <text x="345" y="192" fill="#94a3b8" font-size="10" font-family="monospace">is_active BOOLEAN</text>
+  <!-- subscriptions -->
+  <rect x="20" y="250" width="220" height="210" rx="6" fill="#1a2234" stroke="#1e2d45" stroke-width="1"/>
+  <rect x="20" y="250" width="220" height="28" rx="6" fill="rgba(251,191,36,0.18)"/>
+  <text x="130" y="268" fill="#e2e8f0" font-size="12" font-weight="700" font-family="sans-serif" text-anchor="middle">subscriptions</text>
+  <text x="30" y="296" fill="#fbbf24" font-size="10" font-family="monospace">🔑 id UUID PK</text>
+  <text x="30" y="312" fill="#818cf8" font-size="10" font-family="monospace">🔗 user_id FK → users</text>
+  <text x="30" y="328" fill="#818cf8" font-size="10" font-family="monospace">🔗 plan_id FK → plans</text>
+  <text x="30" y="344" fill="#94a3b8" font-size="10" font-family="monospace">status ENUM(active,past_due,</text>
+  <text x="50" y="358" fill="#94a3b8" font-size="10" font-family="monospace">canceled,trialing,paused)</text>
+  <text x="30" y="374" fill="#94a3b8" font-size="10" font-family="monospace">billing_cycle ENUM(mo,yr)</text>
+  <text x="30" y="390" fill="#94a3b8" font-size="10" font-family="monospace">current_period_start TS</text>
+  <text x="30" y="406" fill="#94a3b8" font-size="10" font-family="monospace">current_period_end TS</text>
+  <text x="30" y="422" fill="#94a3b8" font-size="10" font-family="monospace">stripe_subscription_id</text>
+  <text x="30" y="438" fill="#94a3b8" font-size="10" font-family="monospace">canceled_at TS NULL</text>
+  <text x="30" y="454" fill="#94a3b8" font-size="10" font-family="monospace">trial_ends_at TS NULL</text>
+  <!-- add_on_definitions -->
+  <rect x="620" y="50" width="210" height="190" rx="6" fill="#1a2234" stroke="#1e2d45" stroke-width="1"/>
+  <rect x="620" y="50" width="210" height="28" rx="6" fill="rgba(129,140,248,0.18)"/>
+  <text x="725" y="68" fill="#e2e8f0" font-size="12" font-weight="700" font-family="sans-serif" text-anchor="middle">add_on_definitions</text>
+  <text x="630" y="96" fill="#fbbf24" font-size="10" font-family="monospace">🔑 id UUID PK</text>
+  <text x="630" y="112" fill="#94a3b8" font-size="10" font-family="monospace">name VARCHAR</text>
+  <text x="630" y="128" fill="#94a3b8" font-size="10" font-family="monospace">slug VARCHAR UNIQUE</text>
+  <text x="630" y="144" fill="#94a3b8" font-size="10" font-family="monospace">type ENUM(recurring,</text>
+  <text x="650" y="158" fill="#94a3b8" font-size="10" font-family="monospace">one_time,usage_based)</text>
+  <text x="630" y="174" fill="#94a3b8" font-size="10" font-family="monospace">unit_price DECIMAL</text>
+  <text x="630" y="190" fill="#94a3b8" font-size="10" font-family="monospace">billing_unit VARCHAR</text>
+  <text x="630" y="206" fill="#94a3b8" font-size="10" font-family="monospace">compatible_plans UUID[]</text>
+  <text x="630" y="222" fill="#94a3b8" font-size="10" font-family="monospace">is_active BOOLEAN</text>
+  <!-- subscription_add_ons -->
+  <rect x="350" y="300" width="220" height="195" rx="6" fill="#1a2234" stroke="#1e2d45" stroke-width="1"/>
+  <rect x="350" y="300" width="220" height="28" rx="6" fill="rgba(248,113,113,0.18)"/>
+  <text x="460" y="318" fill="#e2e8f0" font-size="12" font-weight="700" font-family="sans-serif" text-anchor="middle">subscription_add_ons</text>
+  <text x="360" y="346" fill="#fbbf24" font-size="10" font-family="monospace">🔑 id UUID PK</text>
+  <text x="360" y="362" fill="#818cf8" font-size="10" font-family="monospace">🔗 subscription_id FK</text>
+  <text x="360" y="378" fill="#818cf8" font-size="10" font-family="monospace">🔗 add_on_def_id FK</text>
+  <text x="360" y="394" fill="#94a3b8" font-size="10" font-family="monospace">quantity INT DEFAULT 1</text>
+  <text x="360" y="410" fill="#94a3b8" font-size="10" font-family="monospace">status ENUM(active,canceled)</text>
+  <text x="360" y="426" fill="#94a3b8" font-size="10" font-family="monospace">activated_at TIMESTAMP</text>
+  <text x="360" y="442" fill="#94a3b8" font-size="10" font-family="monospace">canceled_at TS NULL</text>
+  <text x="360" y="458" fill="#94a3b8" font-size="10" font-family="monospace">stripe_item_id VARCHAR</text>
+  <text x="360" y="474" fill="#94a3b8" font-size="10" font-family="monospace">metadata JSONB</text>
+  <!-- invoices -->
+  <rect x="20" y="530" width="220" height="155" rx="6" fill="#1a2234" stroke="#1e2d45" stroke-width="1"/>
+  <rect x="20" y="530" width="220" height="28" rx="6" fill="rgba(71,85,105,0.18)"/>
+  <text x="130" y="548" fill="#e2e8f0" font-size="12" font-weight="700" font-family="sans-serif" text-anchor="middle">invoices</text>
+  <text x="30" y="576" fill="#fbbf24" font-size="10" font-family="monospace">🔑 id UUID PK</text>
+  <text x="30" y="592" fill="#818cf8" font-size="10" font-family="monospace">🔗 subscription_id FK</text>
+  <text x="30" y="608" fill="#94a3b8" font-size="10" font-family="monospace">amount_due DECIMAL</text>
+  <text x="30" y="624" fill="#94a3b8" font-size="10" font-family="monospace">status ENUM(draft,open,paid,</text>
+  <text x="50" y="638" fill="#94a3b8" font-size="10" font-family="monospace">void,uncollectible)</text>
+  <text x="30" y="654" fill="#94a3b8" font-size="10" font-family="monospace">stripe_invoice_id VARCHAR</text>
+  <text x="30" y="670" fill="#94a3b8" font-size="10" font-family="monospace">period_start / period_end</text>
+  <!-- invoice_line_items -->
+  <rect x="350" y="540" width="220" height="140" rx="6" fill="#1a2234" stroke="#1e2d45" stroke-width="1"/>
+  <rect x="350" y="540" width="220" height="28" rx="6" fill="rgba(71,85,105,0.18)"/>
+  <text x="460" y="558" fill="#e2e8f0" font-size="12" font-weight="700" font-family="sans-serif" text-anchor="middle">invoice_line_items</text>
+  <text x="360" y="586" fill="#fbbf24" font-size="10" font-family="monospace">🔑 id UUID PK</text>
+  <text x="360" y="602" fill="#818cf8" font-size="10" font-family="monospace">🔗 invoice_id FK</text>
+  <text x="360" y="618" fill="#94a3b8" font-size="10" font-family="monospace">description VARCHAR</text>
+  <text x="360" y="634" fill="#94a3b8" font-size="10" font-family="monospace">amount DECIMAL</text>
+  <text x="360" y="650" fill="#94a3b8" font-size="10" font-family="monospace">type ENUM(plan,add_on,</text>
+  <text x="380" y="664" fill="#94a3b8" font-size="10" font-family="monospace">proration,usage)</text>
+  <!-- usage_records -->
+  <rect x="630" y="380" width="200" height="140" rx="6" fill="#1a2234" stroke="#1e2d45" stroke-width="1"/>
+  <rect x="630" y="380" width="200" height="28" rx="6" fill="rgba(52,211,153,0.18)"/>
+  <text x="730" y="398" fill="#e2e8f0" font-size="12" font-weight="700" font-family="sans-serif" text-anchor="middle">usage_records</text>
+  <text x="640" y="426" fill="#fbbf24" font-size="10" font-family="monospace">🔑 id UUID PK</text>
+  <text x="640" y="442" fill="#818cf8" font-size="10" font-family="monospace">🔗 sub_add_on_id FK</text>
+  <text x="640" y="458" fill="#94a3b8" font-size="10" font-family="monospace">quantity DECIMAL</text>
+  <text x="640" y="474" fill="#94a3b8" font-size="10" font-family="monospace">recorded_at TIMESTAMP</text>
+  <text x="640" y="490" fill="#94a3b8" font-size="10" font-family="monospace">idempotency_key VARCHAR</text>
+  <text x="640" y="506" fill="#94a3b8" font-size="10" font-family="monospace">metadata JSONB</text>
+  <!-- Relations -->
+  <line x1="110" y1="170" x2="110" y2="250" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="95" y="215" fill="#34d399" font-size="9" font-family="sans-serif">1:N</text>
+  <line x1="335" y1="140" x2="240" y2="280" stroke="#38bdf8" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="275" y="200" fill="#38bdf8" font-size="9" font-family="sans-serif">1:N</text>
+  <line x1="240" y1="380" x2="350" y2="380" stroke="#fbbf24" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="295" y="372" fill="#fbbf24" font-size="9" font-family="sans-serif">1:N</text>
+  <line x1="620" y1="200" x2="570" y2="340" stroke="#818cf8" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="600" y="265" fill="#818cf8" font-size="9" font-family="sans-serif">1:N</text>
+  <line x1="130" y1="460" x2="130" y2="530" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="115" y="500" fill="#475569" font-size="9" font-family="sans-serif">1:N</text>
+  <line x1="240" y1="620" x2="350" y2="610" stroke="#475569" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="295" y="608" fill="#475569" font-size="9" font-family="sans-serif">1:N</text>
+  <line x1="570" y1="440" x2="630" y2="440" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 2"/>
+  <text x="600" y="432" fill="#34d399" font-size="9" font-family="sans-serif">1:N</text>
+</svg>
+    </div>
+  </div>
+
+  <div class="card bt-green">
+    <h3 class="text-green">📄 SQL Schema (PostgreSQL)</h3>
+    <div class="code">-- ═══════════════════════════════════════════════
+-- SUBSCRIPTION + ADD-ON DATABASE SCHEMA
+-- PostgreSQL 15+ compatible
+-- ═══════════════════════════════════════════════
+
+CREATE TYPE subscription_status AS ENUM (
+  'trialing', 'active', 'past_due',
+  'canceled', 'paused', 'expired'
+);
+
+CREATE TYPE billing_cycle AS ENUM ('monthly', 'yearly');
+
+CREATE TYPE addon_type AS ENUM (
+  'recurring', 'one_time', 'usage_based'
+);
+
+CREATE TYPE invoice_status AS ENUM (
+  'draft', 'open', 'paid', 'void', 'uncollectible'
+);
+
+-- ─── USERS ───
+CREATE TABLE users (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  email         VARCHAR(255) NOT NULL UNIQUE,
+  name          VARCHAR(255),
+  stripe_customer_id VARCHAR(255) UNIQUE,
+  created_at    TIMESTAMP DEFAULT NOW(),
+  updated_at    TIMESTAMP DEFAULT NOW()
+);
+
+-- ─── PLANS ───
+CREATE TABLE plans (
+  id             UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name           VARCHAR(100) NOT NULL,
+  slug           VARCHAR(100) NOT NULL UNIQUE,
+  description    TEXT,
+  price_monthly  DECIMAL(10,2) NOT NULL DEFAULT 0,
+  price_yearly   DECIMAL(10,2) NOT NULL DEFAULT 0,
+  features       JSONB DEFAULT '{}',
+  limits         JSONB DEFAULT '{}',
+  -- e.g. {"max_seats": 5, "storage_gb": 10, "api_calls": 1000}
+  stripe_price_monthly_id VARCHAR(255),
+  stripe_price_yearly_id  VARCHAR(255),
+  sort_order     INT DEFAULT 0,
+  is_active      BOOLEAN DEFAULT true,
+  created_at     TIMESTAMP DEFAULT NOW()
+);
+
+-- ─── SUBSCRIPTIONS ───
+CREATE TABLE subscriptions (
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  user_id               UUID NOT NULL REFERENCES users(id),
+  plan_id               UUID NOT NULL REFERENCES plans(id),
+  status                subscription_status NOT NULL DEFAULT 'trialing',
+  billing_cycle         billing_cycle NOT NULL DEFAULT 'monthly',
+  current_period_start  TIMESTAMP NOT NULL,
+  current_period_end    TIMESTAMP NOT NULL,
+  trial_ends_at         TIMESTAMP,
+  canceled_at           TIMESTAMP,
+  cancel_reason         TEXT,
+  pause_starts_at       TIMESTAMP,
+  pause_ends_at         TIMESTAMP,
+  stripe_subscription_id VARCHAR(255) UNIQUE,
+  metadata              JSONB DEFAULT '{}',
+  created_at            TIMESTAMP DEFAULT NOW(),
+  updated_at            TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_sub_user ON subscriptions(user_id);
+CREATE INDEX idx_sub_status ON subscriptions(status);
+
+-- ─── ADD-ON DEFINITIONS (catalog) ───
+CREATE TABLE add_on_definitions (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  name              VARCHAR(255) NOT NULL,
+  slug              VARCHAR(100) NOT NULL UNIQUE,
+  description       TEXT,
+  type              addon_type NOT NULL,
+  unit_price        DECIMAL(10,4) NOT NULL,
+  billing_unit      VARCHAR(50),
+  min_quantity      INT DEFAULT 1,
+  max_quantity      INT,
+  compatible_plans  UUID[] DEFAULT '{}',
+  requires_plan     BOOLEAN DEFAULT true,
+  stripe_price_id   VARCHAR(255),
+  is_active         BOOLEAN DEFAULT true,
+  created_at        TIMESTAMP DEFAULT NOW()
+);
+
+-- ─── SUBSCRIPTION ADD-ONS (purchased) ───
+CREATE TABLE subscription_add_ons (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  subscription_id   UUID NOT NULL REFERENCES subscriptions(id),
+  add_on_def_id     UUID NOT NULL REFERENCES add_on_definitions(id),
+  quantity          INT NOT NULL DEFAULT 1,
+  status            VARCHAR(20) DEFAULT 'active',
+  activated_at      TIMESTAMP NOT NULL DEFAULT NOW(),
+  canceled_at       TIMESTAMP,
+  stripe_item_id    VARCHAR(255),
+  metadata          JSONB DEFAULT '{}',
+  created_at        TIMESTAMP DEFAULT NOW(),
+  UNIQUE(subscription_id, add_on_def_id)
+);
+
+CREATE INDEX idx_sao_sub ON subscription_add_ons(subscription_id);
+
+-- ─── USAGE RECORDS ───
+CREATE TABLE usage_records (
+  id                UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  sub_add_on_id     UUID NOT NULL REFERENCES subscription_add_ons(id),
+  quantity          DECIMAL(15,4) NOT NULL,
+  recorded_at       TIMESTAMP NOT NULL DEFAULT NOW(),
+  idempotency_key   VARCHAR(255) UNIQUE,
+  metadata          JSONB DEFAULT '{}',
+  created_at        TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_usage_addon ON usage_records(sub_add_on_id);
+CREATE INDEX idx_usage_time  ON usage_records(recorded_at);
+
+-- ─── INVOICES ───
+CREATE TABLE invoices (
+  id                    UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  subscription_id       UUID NOT NULL REFERENCES subscriptions(id),
+  invoice_number        VARCHAR(50) UNIQUE,
+  amount_subtotal       DECIMAL(10,2) NOT NULL,
+  amount_tax            DECIMAL(10,2) DEFAULT 0,
+  amount_total          DECIMAL(10,2) NOT NULL,
+  amount_paid           DECIMAL(10,2) DEFAULT 0,
+  currency              VARCHAR(3) DEFAULT 'USD',
+  status                invoice_status NOT NULL DEFAULT 'draft',
+  period_start          TIMESTAMP NOT NULL,
+  period_end            TIMESTAMP NOT NULL,
+  due_date              TIMESTAMP,
+  paid_at               TIMESTAMP,
+  stripe_invoice_id     VARCHAR(255) UNIQUE,
+  hosted_invoice_url    TEXT,
+  pdf_url               TEXT,
+  metadata              JSONB DEFAULT '{}',
+  created_at            TIMESTAMP DEFAULT NOW()
+);
+
+-- ─── INVOICE LINE ITEMS ───
+CREATE TABLE invoice_line_items (
+  id            UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  invoice_id    UUID NOT NULL REFERENCES invoices(id),
+  description   VARCHAR(500) NOT NULL,
+  amount        DECIMAL(10,2) NOT NULL,
+  quantity      INT DEFAULT 1,
+  unit_price    DECIMAL(10,4),
+  type          VARCHAR(30) NOT NULL,
+  reference_id  UUID,
+  metadata      JSONB DEFAULT '{}',
+  created_at    TIMESTAMP DEFAULT NOW()
+);
+
+-- ─── WEBHOOK EVENTS LOG ───
+CREATE TABLE webhook_events (
+  id              UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  provider        VARCHAR(50) DEFAULT 'stripe',
+  event_id        VARCHAR(255) UNIQUE NOT NULL,
+  event_type      VARCHAR(255) NOT NULL,
+  payload         JSONB NOT NULL,
+  processed       BOOLEAN DEFAULT false,
+  processed_at    TIMESTAMP,
+  error_message   TEXT,
+  created_at      TIMESTAMP DEFAULT NOW()
+);
+
+CREATE INDEX idx_wh_event ON webhook_events(event_id);
+CREATE INDEX idx_wh_type  ON webhook_events(event_type);</div>
+  </div>
+
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- TAB 3: ADD-ON FLOW -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="tab-panel" id="tab-3">
+
+  <div class="card bt-amber">
+    <h3 class="text-amber">🧩 Add-On Purchase Flow (Detail)</h3>
+    <div class="code">[1] User clicks "Add Extra Seats" (or any add-on)
+         │
+         ▼
+[2] Frontend checks:
+    ├─ Does user have active subscription?  ──No──► "Please subscribe first"
+    ├─ Is add-on compatible with current plan? ─No─► "Upgrade to Pro"
+    └─ Has user reached max quantity? ───Yes───► "Limit reached"
+         │
+         ▼
+[3] User selects quantity (e.g., 3 extra seats)
+         │
+         ▼
+[4] Backend calculates price:
+    ├─ Recurring:  quantity × unit_price × remaining_days_ratio
+    ├─ One-time:   quantity × unit_price
+    └─ Usage:      show estimated cost based on avg usage
+         │
+         ▼
+[5] Show confirmation modal:
+    ┌─────────────────────────────────┐
+    │ Add 3 Extra Seats               │
+    │ $5.00/seat/month                │
+    │                                 │
+    │ Today's charge: $8.22           │
+    │ (prorated for 16 remaining days)│
+    │                                 │
+    │ Next month: $15.00/mo           │
+    │                                 │
+    │ [Cancel]  [Confirm Purchase]    │
+    └─────────────────────────────────┘
+         │
+         ▼
+[6] API Call: POST /api/subscriptions/{id}/add-ons
+    Body: { add_on_slug: "extra-seats", quantity: 3 }
+         │
+         ▼
+[7] Backend:
+    a. Create Stripe subscription item
+       stripe.subscriptionItems.create({
+         subscription: 'sub_xxx',
+         price: 'price_xxx',
+         quantity: 3,
+         proration_behavior: 'create_prorations'
+       })
+    b. Insert into subscription_add_ons table
+    c. Update plan limits (e.g., max_seats += 3)
+         │
+         ▼
+[8] Stripe fires webhook: invoice.payment_succeeded
+    → Record prorated charge in invoices table
+         │
+         ▼
+[9] User immediately gets access to new seats
+    ✅ Done!</div>
+  </div>
+
+  <div class="card bt-accent2">
+    <h3 class="text-accent2">📊 Add-On Types Comparison</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Type</th><th>Billing</th><th>Proration</th><th>Contoh</th><th>Stripe Implementation</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-green">Recurring</span></td>
+            <td>Setiap billing cycle</td>
+            <td>Ya, saat mid-cycle purchase</td>
+            <td>Extra seats, priority support, custom domain</td>
+            <td>subscription_items.create() with proration</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-accent">One-Time</span></td>
+            <td>Charge sekali saat purchase</td>
+            <td>Tidak</td>
+            <td>Onboarding fee, data migration, template pack</td>
+            <td>invoiceItems.create() + invoice.pay()</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-amber">Usage-Based</span></td>
+            <td>End of billing cycle</td>
+            <td>N/A (post-paid)</td>
+            <td>API calls, bandwidth, AI tokens, storage overage</td>
+            <td>subscriptionItems + usageRecords.create()</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card bt-green">
+    <h3 class="text-green">🔄 Add-On Lifecycle States</h3>
+    <div class="code">         purchase              cancel                 cycle_end
+           │                     │                       │
+           ▼                     ▼                       ▼
+       ┌────────┐          ┌───────────┐          ┌───────────┐
+       │ ACTIVE │ ────────►│ CANCELING │ ────────►│  EXPIRED  │
+       │        │          │(grace til  │          │           │
+       └────────┘          │ period end)│          └───────────┘
+           │               └───────────┘                │
+           │ upgrade_qty                                │
+           ▼                                            │
+       ┌────────┐          reactivate                   │
+       │ ACTIVE │ ◄─────────────────────────────────────┘
+       │(new qty)│
+       └────────┘
+
+Key behaviors:
+  • Cancel add-on → tetap aktif sampai akhir billing cycle
+  • Upgrade quantity → prorated charge langsung
+  • Downgrade quantity → credit applied ke next invoice
+  • Subscription canceled → semua add-ons ikut cancel
+  • Subscription expired → semua add-ons expired</div>
+  </div>
+
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- TAB 4: BILLING SCENARIOS -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="tab-panel" id="tab-4">
+
+  <div class="card bt-amber">
+    <h3 class="text-amber">💰 Billing Scenario Walkthrough</h3>
+    <p class="text-muted" style="margin-bottom:16px;font-size:14px">Contoh lengkap skenario billing user "Budi" selama 3 bulan:</p>
+
+    <div class="timeline-item" style="border-color:var(--accent)">
+      <h4 class="text-accent">Month 1 — Jan 1: Subscribe Pro Plan</h4>
+      <div class="code">Invoice #001 — Jan 1
+─────────────────────────────────
+Pro Plan (Monthly)        $29.00
+─────────────────────────────────
+Total                     $29.00
+Status: PAID</div>
+    </div>
+
+    <div class="timeline-item" style="border-color:var(--amber)">
+      <h4 class="text-amber">Month 1 — Jan 15: Add 3 Extra Seats (mid-cycle)</h4>
+      <div class="code">Proration Invoice #002 — Jan 15
+─────────────────────────────────
+3× Extra Seat (prorated
+  16/31 days remaining)    $7.74
+  = 3 × $5 × (16/31)
+─────────────────────────────────
+Total                      $7.74
+Status: PAID
+
+Note: Stripe otomatis hitung proration</div>
+    </div>
+
+    <div class="timeline-item" style="border-color:var(--green)">
+      <h4 class="text-green">Month 2 — Feb 1: Regular Renewal</h4>
+      <div class="code">Invoice #003 — Feb 1
+─────────────────────────────────
+Pro Plan (Monthly)        $29.00
+3× Extra Seat ($5/ea)     $15.00
+API Usage (2,340 calls)    $2.34
+  = 2,340 × $0.001
+─────────────────────────────────
+Subtotal                  $46.34
+Tax (11% PPN)              $5.10
+─────────────────────────────────
+Total                     $51.44
+Status: PAID</div>
+    </div>
+
+    <div class="timeline-item" style="border-color:var(--red)">
+      <h4 class="text-red">Month 2 — Feb 20: Cancel 1 Seat</h4>
+      <div class="code">No immediate invoice.
+Credit memo generated:
+
+Credit for 1 seat (8/28 remaining):  -$1.43
+→ Applied to next invoice
+
+subscription_add_ons.quantity: 3 → 2
+(effective immediately, credit for unused portion)</div>
+    </div>
+
+    <div class="timeline-item" style="border-color:var(--accent2)">
+      <h4 class="text-accent2">Month 3 — Mar 1: Renewal with Credit</h4>
+      <div class="code">Invoice #004 — Mar 1
+─────────────────────────────────
+Pro Plan (Monthly)        $29.00
+2× Extra Seat ($5/ea)     $10.00
+API Usage (5,100 calls)    $5.10
+─────────────────────────────────
+Subtotal                  $44.10
+Credit (seat removal)     -$1.43
+Tax (11% PPN)              $4.69
+─────────────────────────────────
+Total                     $47.36
+Status: PAID</div>
+    </div>
+  </div>
+
+  <div class="card bt-red">
+    <h3 class="text-red">⚠️ Dunning (Failed Payment) Flow</h3>
+    <div class="code">Day 0:  Payment fails
+        → Status: PAST_DUE
+        → Email: "Payment failed, please update card"
+        → Stripe auto-retry in 3 days
+
+Day 3:  Retry #1 fails
+        → Email: "Second attempt failed"
+        → Stripe auto-retry in 5 days
+
+Day 8:  Retry #2 fails
+        → Email: "Final warning — update payment in 7 days"
+        → Show in-app banner warning
+        → Stripe auto-retry in 7 days
+
+Day 15: Retry #3 fails
+        → Status: CANCELED / EXPIRED
+        → Downgrade to Free plan
+        → All add-ons deactivated
+        → Data preserved for 30 days
+        → Email: "Subscription expired"
+
+Day 45: Data cleanup
+        → Archive/delete premium data
+        → Keep user account on Free tier</div>
+  </div>
+
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- TAB 5: API CONTRACTS -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="tab-panel" id="tab-5">
+
+  <div class="card bt-accent">
+    <h3 class="text-accent">🔌 Core API Endpoints</h3>
+    <div class="code"># ═══════════════════════════════════════════════
+# SUBSCRIPTION APIs
+# ═══════════════════════════════════════════════
+
+# List available plans
+GET /api/plans
+Response: {
+  plans: [
+    {
+      id, name, slug, price_monthly, price_yearly,
+      features: { max_seats: 5, storage_gb: 10, ... },
+      available_add_ons: [...]
+    }
+  ]
+}
+
+# Create subscription (checkout)
+POST /api/subscriptions
+Body: {
+  plan_slug: "pro",
+  billing_cycle: "monthly",
+  payment_method_id: "pm_xxx",
+  trial: true
+}
+Response: {
+  subscription: { id, status: "trialing", ... },
+  client_secret: "xxx"  // for 3D Secure if needed
+}
+
+# Get current subscription
+GET /api/subscriptions/me
+Response: {
+  subscription: {
+    id, plan: {...}, status, billing_cycle,
+    current_period_end, trial_ends_at,
+    add_ons: [
+      { id, name, type, quantity, unit_price, status }
+    ],
+    upcoming_invoice: {
+      amount_due: 51.44,
+      line_items: [...]
+    }
+  }
+}
+
+# Change plan (upgrade/downgrade)
+PATCH /api/subscriptions/{id}
+Body: {
+  plan_slug: "enterprise",
+  billing_cycle: "yearly",
+  proration_behavior: "create_prorations"
+}
+
+# Cancel subscription
+POST /api/subscriptions/{id}/cancel
+Body: {
+  cancel_at_period_end: true,
+  reason: "too_expensive",
+  feedback: "Optional user feedback"
+}
+
+# Resume canceled subscription
+POST /api/subscriptions/{id}/resume
+
+
+# ═══════════════════════════════════════════════
+# ADD-ON APIs
+# ═══════════════════════════════════════════════
+
+# List available add-ons for current plan
+GET /api/add-ons?plan_slug=pro
+Response: {
+  add_ons: [
+    {
+      id, name, slug, type: "recurring",
+      unit_price: 5.00, billing_unit: "seat",
+      min_quantity: 1, max_quantity: 100
+    }
+  ]
+}
+
+# Purchase add-on
+POST /api/subscriptions/{id}/add-ons
+Body: {
+  add_on_slug: "extra-seats",
+  quantity: 3
+}
+Response: {
+  add_on: { id, name, quantity, status: "active" },
+  prorated_charge: 7.74,
+  next_invoice_impact: 15.00
+}
+
+# Update add-on quantity
+PATCH /api/subscriptions/{id}/add-ons/{addon_id}
+Body: { quantity: 5 }
+
+# Cancel add-on
+DELETE /api/subscriptions/{id}/add-ons/{addon_id}
+Response: {
+  status: "canceling",
+  active_until: "2025-02-01T00:00:00Z",
+  credit_amount: 1.43
+}
+
+# Report usage (usage-based add-ons)
+POST /api/subscriptions/{id}/add-ons/{addon_id}/usage
+Body: {
+  quantity: 150,
+  idempotency_key: "usage_20250115_batch1",
+  timestamp: "2025-01-15T10:30:00Z"
+}
+
+
+# ═══════════════════════════════════════════════
+# BILLING / INVOICE APIs
+# ═══════════════════════════════════════════════
+
+# List invoices
+GET /api/invoices?page=1&limit=20
+
+# Get upcoming invoice preview
+GET /api/invoices/upcoming
+Response: {
+  amount_due: 51.44,
+  line_items: [
+    { description: "Pro Plan", amount: 29.00, type: "plan" },
+    { description: "3× Extra Seat", amount: 15.00, type: "add_on" },
+    { description: "API Usage (est.)", amount: 7.44, type: "usage" }
+  ],
+  next_payment_date: "2025-02-01"
+}
+
+# Update payment method
+PUT /api/billing/payment-method
+Body: { payment_method_id: "pm_xxx" }
+
+
+# ═══════════════════════════════════════════════
+# WEBHOOK HANDLER (Stripe → Your Backend)
+# ═══════════════════════════════════════════════
+
+POST /api/webhooks/stripe
+Events to handle:
+  • customer.subscription.created
+  • customer.subscription.updated
+  • customer.subscription.deleted
+  • invoice.payment_succeeded
+  • invoice.payment_failed
+  • invoice.finalized
+  • customer.subscription.trial_will_end
+  • payment_method.attached
+  • payment_method.detached</div>
+  </div>
+
+  <div class="card bt-green">
+    <h3 class="text-green">🪝 Webhook Processing Pattern</h3>
+    <div class="code">// webhook-handler.ts (pseudocode)
+
+async function handleStripeWebhook(event) {
+  // 1. Verify signature
+  const sig = req.headers['stripe-signature'];
+  const event = stripe.webhooks.constructEvent(
+    body, sig, WEBHOOK_SECRET
+  );
+
+  // 2. Idempotency check
+  const exists = await db.webhookEvents
+    .findByEventId(event.id);
+  if (exists?.processed) return { status: 200 };
+
+  // 3. Store event
+  await db.webhookEvents.create({
+    event_id: event.id,
+    event_type: event.type,
+    payload: event.data
+  });
+
+  // 4. Process based on type
+  switch (event.type) {
+    case 'invoice.payment_succeeded':
+      await handlePaymentSuccess(event.data.object);
+      // → update subscription status to 'active'
+      // → create invoice record
+      // → reset usage counters
+      // → send receipt email
+      break;
+
+    case 'invoice.payment_failed':
+      await handlePaymentFailed(event.data.object);
+      // → update status to 'past_due'
+      // → send dunning email
+      // → schedule retry notification
+      break;
+
+    case 'customer.subscription.updated':
+      await handleSubscriptionUpdate(event.data.object);
+      // → sync plan changes
+      // → update feature flags
+      // → handle proration records
+      break;
+
+    case 'customer.subscription.deleted':
+      await handleSubscriptionDeleted(event.data.object);
+      // → downgrade to free
+      // → deactivate all add-ons
+      // → schedule data cleanup
+      break;
+  }
+
+  // 5. Mark processed
+  await db.webhookEvents.markProcessed(event.id);
+}</div>
+  </div>
+
+</div>
+
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<!-- TAB 6: EDGE CASES -->
+<!-- ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ -->
+<div class="tab-panel" id="tab-6">
+
+  <div class="card bt-red">
+    <h3 class="text-red">⚡ Edge Cases & Solutions</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Scenario</th><th>Problem</th><th>Solution</th></tr></thead>
+        <tbody>
+          <tr><td>Downgrade + incompatible add-on</td><td>User punya add-on 'Custom Domain' (hanya Pro+), tapi downgrade ke Free</td><td>Block downgrade ATAU auto-cancel incompatible add-ons dengan warning</td></tr>
+          <tr><td>Double webhook delivery</td><td>Stripe kirim webhook yang sama 2x</td><td>Idempotency check via webhook_events.event_id UNIQUE constraint</td></tr>
+          <tr><td>Mid-cycle plan change + add-on</td><td>User upgrade plan DAN tambah add-on di hari yang sama</td><td>Stripe handles proration per-item. Batch dalam 1 API call</td></tr>
+          <tr><td>Currency mismatch</td><td>User bayar IDR tapi plan defined in USD</td><td>Pisahkan stripe_price_id per currency / multi-currency pricing</td></tr>
+          <tr><td>Usage spike protection</td><td>User tiba-tiba pakai 1M API calls</td><td>Implement hard limits di plan.limits + soft limit alerts + bill cap</td></tr>
+          <tr><td>Trial → Add add-on</td><td>User masih trial tapi mau beli add-on</td><td>Require payment method dulu. Billing mulai saat trial selesai</td></tr>
+          <tr><td>Race: cancel + renew</td><td>User cancel di detik terakhir, webhook renewal sudah jalan</td><td>Use cancel_at_period_end. Cek status sebelum provision</td></tr>
+          <tr><td>Refund add-on</td><td>User minta refund add-on baru dibeli</td><td>Partial refund via Stripe. Update subscription_add_ons</td></tr>
+          <tr><td>Team/org subscription</td><td>Satu subscription untuk banyak user</td><td>Tambah tabel 'organization' + 'org_members'. Sub attached ke org</td></tr>
+          <tr><td>Grandfathered pricing</td><td>User lama dapat harga lama setelah price increase</td><td>Track stripe_price_id per subscription. Jangan update existing</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card bt-accent">
+    <h3 class="text-accent">🔒 Security Checklist</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Area</th><th>Requirement</th></tr></thead>
+        <tbody>
+          <tr><td>Webhook Verification</td><td>ALWAYS verify Stripe webhook signature. Never trust unverified events</td></tr>
+          <tr><td>PCI Compliance</td><td>Never store raw card numbers. Use Stripe Elements / Checkout</td></tr>
+          <tr><td>Rate Limiting</td><td>Limit usage reporting API to prevent abuse (e.g., 100 req/min)</td></tr>
+          <tr><td>Idempotency</td><td>All payment-related APIs must be idempotent (use idempotency keys)</td></tr>
+          <tr><td>Audit Trail</td><td>Log semua subscription changes, payment events, admin actions</td></tr>
+          <tr><td>Access Control</td><td>Only subscription owner (or org admin) can modify subscription</td></tr>
+          <tr><td>Data Encryption</td><td>Encrypt stripe_customer_id and payment-related fields at rest</td></tr>
+          <tr><td>Webhook Retry</td><td>Handle out-of-order webhook delivery gracefully</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card bt-accent2">
+    <h3 class="text-accent2">📈 Recommended Tech Stack</h3>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Layer</th><th>Recommendation</th><th>Alasan</th></tr></thead>
+        <tbody>
+          <tr><td>Payment</td><td>Stripe Billing</td><td>Best subscription API, proration, dunning, tax built-in</td></tr>
+          <tr><td>Database</td><td>PostgreSQL</td><td>JSONB for flexible metadata, ENUM types, robust transactions</td></tr>
+          <tr><td>Backend</td><td>Node.js / Go / Python</td><td>Good Stripe SDK support di semua bahasa</td></tr>
+          <tr><td>Queue</td><td>Redis + BullMQ / SQS</td><td>Async webhook processing, retry logic</td></tr>
+          <tr><td>Cache</td><td>Redis</td><td>Cache plan data, user entitlements untuk fast access checks</td></tr>
+          <tr><td>Monitoring</td><td>Stripe Dashboard + custom</td><td>Track MRR, churn, failed payments</td></tr>
+          <tr><td>Email</td><td>SendGrid / Resend</td><td>Transactional emails: receipt, dunning, upgrade nudge</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+</div><!-- end .content -->
+
+<!-- ═══════════ FOOTER ═══════════ -->
+<div style="text-align:center;padding:32px 16px;color:var(--dim);font-size:12px;border-top:1px solid var(--border);margin-top:40px">
+  Subscription + Add-On System Research — Generated with Claude
+</div>
+
+<!-- ═══════════ TAB LOGIC ═══════════ -->
+<script>
+document.getElementById('tabNav').addEventListener('click', function(e) {
+  if (!e.target.classList.contains('tab-btn')) return;
+
+  const idx = e.target.getAttribute('data-tab');
+
+  // Update buttons
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  e.target.classList.add('active');
+
+  // Update panels
+  document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+  document.getElementById('tab-' + idx).classList.add('active');
+});
+</script>
+
+</body>
+</html>
